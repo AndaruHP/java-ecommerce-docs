@@ -1,0 +1,73 @@
+site_name: java-ecommerce
+site_description: >-
+  Slow, plain-language documentation for the java-ecommerce multi-vendor
+  backend. Written for readers who know basic Java and HTTP, and have never
+  seen microservices.
+site_url: https://andaruhp.github.io/java-ecommerce-mkdocs/
+
+repo_name: AndaruHP/java-ecommerce-mkdocs
+repo_url: https://github.com/AndaruHP/java-ecommerce-mkdocs
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: lucide/sun
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: lucide/moon
+        name: Switch to light mode
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/AndaruHP/java-ecommerce
+      name: java-ecommerce source code
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true
+
+not_in_nav: |
+  contributing/mermaid-test.md
+
+nav:
+  - Home: index.md
+  - Start here:
+      - start-here/index.md
+      - Glossary: start-here/glossary.md
+  - Big picture: big-picture/index.md
+  - Concepts: concepts/index.md
+  - Journeys: journeys/index.md
+  - Services: services/index.md
+  - How-to: how-to/index.md
+  - Operations: operations/index.md
+  - Milestones: milestones/index.md
+  - Contributing:
+      - contributing/index.md
+      - Style guide: contributing/style-guide.md
+      - Page templates: contributing/page-templates.md
