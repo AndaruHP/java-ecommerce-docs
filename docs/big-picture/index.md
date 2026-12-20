@@ -1,11 +1,11 @@
 # Big picture
 
-This section will show the whole system at a high level: which services exist, what each one owns, and one end-to-end story of a purchase.
+This section shows the whole system at a high level. Use it when you want orientation, before a slow journey or a later concept page.
 
-The pages planned for this section:
+Read these in order:
 
-- The map of the 14 services plus the gateway
-- One story, end to end: Alice buys a mug from Bob
-- Synchronous versus asynchronous: HTTP calls versus Kafka events
+1. [The map](the-map.md): the gateway and 13 services, what each one owns, and where each one keeps data.
+2. [One story, end to end](one-story.md): Alice buys a mug from Bob, told as one purchase.
+3. [Synchronous vs asynchronous](sync-vs-async.md): HTTP calls that wait, and Kafka messages that arrive later.
 
-These pages are not written yet.
+The slow, click-by-click version of payment is [What happens when Alice clicks Checkout](../journeys/alice-clicks-checkout.md).

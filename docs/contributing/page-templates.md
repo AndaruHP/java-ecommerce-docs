@@ -17,13 +17,16 @@
 
 1. Title (a user action)
 2. Read first
-3. The starting situation (who, what is in their cart, which services are running)
-4. The steps, numbered, each "who calls whom, with what, and what comes back"
-5. `sequenceDiagram`
-6. What can go wrong at each step, and what the system does about it
-7. Try it yourself (the `.http` requests or storefront clicks)
-8. What to remember
-9. Verified against
+3. Try this first (storefront clicks or requests, and what you should see)
+4. The starting situation (who, what is in their cart, which services are running)
+5. The steps, numbered, each "who calls whom, with what, and what comes back"
+6. `sequenceDiagram`
+7. What can go wrong at each step, and what the system does about it
+8. Try it yourself (the `.http` requests or storefront clicks)
+9. What to remember
+10. Verified against
+
+Start here and Big picture pages also open with a short Try this, then the explanation. Write for a newcomer who has not seen this shop.
 
 ## Service page
 

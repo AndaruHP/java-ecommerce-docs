@@ -2,6 +2,10 @@
 
 Write for a junior developer who knows basic Java and what an HTTP request is, but has never seen microservices, Kafka, OAuth2 or Docker Compose.
 
+The reader is **not** Andaru, and is **not** someone who already knows this codebase. Do not write as if the reader built the system, remembers the milestones, or wants a tour of class names. Write so a newcomer can follow, then do something.
+
+These pages are for practice. Reading them is not the finish line. A reader should be able to click, send a request, or look at a screen, and then match what they saw to the explanation. Put a short "Try this" near the top of behaviour pages. After a hard step, say what the reader should see if the shop is running.
+
 1. **Problem before solution.** Open every concept with what goes wrong without it, in a concrete scenario. Only then introduce the idea.
 2. **Define every term the first time it appears on the page**, in plain words, even if another page defines it too. Add it to the glossary.
 3. **One idea per paragraph.** Short paragraphs, three to five sentences.
@@ -16,6 +20,8 @@ Write for a junior developer who knows basic Java and what an HTTP request is, b
 12. **Code snippets are short** (under ~20 lines), quoted from the real code with the file path, and followed by a sentence explaining what to notice.
 13. **Admonitions sparingly**: `!!! note` for side facts, `!!! warning` for real traps. Not for decoration.
 14. **Tone**: calm, direct, second person ("you"). No hype words.
+15. **Practice, then names.** Lead with what happens and what to try. Class names, file paths, and milestone numbers belong later, or on a reference page. Do not make the reader collect trivia before they can act.
+16. **Assume no insider knowledge.** If a sentence only makes sense to someone who already built java-ecommerce, rewrite it.
 
 Before/after example of the difference this guide makes:
 

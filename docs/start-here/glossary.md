@@ -1,6 +1,10 @@
 # Glossary
 
-Every term used on this site will get an entry here: one or two plain sentences, plus a link to the concept page when that page exists. The journey page still defines each term the first time it uses it. This glossary is a lookup.
+Every term used on this site will get an entry here: one or two plain sentences, plus a link to the concept page when that page exists. Each page still defines a term the first time it uses it. This glossary is a lookup.
+
+## Try this first
+
+If a page uses a word you do not know, search this glossary for that word. Then go back to the page and reread the sentence. You should be able to finish the sentence without guessing.
 
 ## Token
 
@@ -65,3 +69,79 @@ A **webhook** is an HTTP call that one service makes to another when something f
 ## Debezium
 
 **Debezium** watches the Postgres write-ahead log and publishes new outbox rows to Kafka. Locally it is the publisher. The in-process outbox poller is off unless tests turn it on.
+
+## Service
+
+A **service** is one small program with one job, such as catalog-service for products or cart-service for carts. java-ecommerce is a gateway plus 13 services. See [The map](../big-picture/the-map.md).
+
+## Storefront
+
+The **storefront** is the HTML shop in the browser, served by the gateway on port 8080. Guests see Catalog and Search. Logged-in users see more, depending on their roles.
+
+## Guest
+
+A **guest** is a visitor who is not logged in. A guest can browse, search, read stock, and read reviews. A guest cannot use a cart or check out.
+
+## Customer
+
+A **customer** is a logged-in buyer. Alice is the local customer account. Checkout and cart require the `customer` role.
+
+## Seller
+
+A **seller** is a logged-in account that can list products and set stock. Bob is the local seller account. The storefront shows Seller for the `seller` role.
+
+## Admin
+
+An **admin** is a logged-in account that can approve sellers, hide products, and read payouts. Carol is the local admin account. The storefront shows Admin for the `admin` role.
+
+## Keycloak
+
+**Keycloak** is the separate login program on port 8180. It owns passwords and roles. The shop services check the token Keycloak issues. They do not store Alice's password.
+
+## HTTP
+
+**HTTP** is the request-and-response protocol the browser and the services use. A caller sends a request and waits for the status and body. See [Synchronous vs asynchronous](../big-picture/sync-vs-async.md).
+
+## Kafka
+
+**Kafka** is a log of messages. A producer writes to a topic. Consumers read later. Checkout uses Kafka so email and other reactions can happen after the order is already paid.
+
+## Synchronous
+
+A **synchronous** call waits for the answer. In this shop, HTTP calls are synchronous. Order-service waits for inventory to reserve stock before checkout continues.
+
+## Asynchronous
+
+An **asynchronous** message is published without waiting for listeners to finish. In this shop, Kafka messages are asynchronous. The confirmation email is sent after checkout has already returned.
+
+## Port
+
+A **port** is the numbered door a program listens on. The gateway uses 8080. Catalog-service uses 8083. The storefront only needs 8080.
+
+## Postgres
+
+**Postgres** is a relational database. Identity, order, and inventory each use their own Postgres database on the same local server.
+
+## MongoDB
+
+**MongoDB** is a document database. Catalog stores products there. Review stores reviews there.
+
+## Redis
+
+**Redis** is an in-memory store. Carts live in Redis. Catalog also uses Redis as a short-lived cache of product reads. Recommendation lists live in Redis. The gateway uses Redis for rate-limit counters.
+
+## OpenSearch
+
+**OpenSearch** is the search engine. Search-service writes product documents there and answers guest searches from that index.
+
+## In-memory
+
+**In-memory** means the data lives only while the process is running. Payment, shipping, promotion, and notification use in-memory stores in the current code. A restart clears that data.
+
+## Mailpit
+
+**Mailpit** is a local fake mailbox. Notification-service sends confirmation email there. The web UI is [http://localhost:8025](http://localhost:8025).
+
+## Microservice
+
+A **microservice** is a service in a system that is split by job. In these docs, "service" is the usual word. The idea is the same: catalog does not own orders, and orders do not own stock.

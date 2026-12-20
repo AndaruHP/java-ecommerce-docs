@@ -1,11 +1,11 @@
 # Start here
 
-This section will explain what java-ecommerce is, how to read these docs, and the words the rest of the site uses.
+This section is the first visit. It tells you what the shop is, how to use this site, and what the words mean.
 
-The pages planned for this section:
+Read these in order:
 
-- What we are building
-- How to read these docs
-- [Glossary](glossary.md)
+1. [What we are building](what-we-are-building.md): the shop, and Alice, Bob, and Carol.
+2. [How to read these docs](how-to-read.md): which section to open for which need.
+3. [Glossary](glossary.md): every term used on the site, in one or two sentences.
 
-Those first two pages are not written yet. The glossary already has the terms used by the checkout journey.
+If the shop is running, do the Try this on the first page before you go further. Watching the menu change for guest, Alice, Bob, and Carol is the fastest orientation.

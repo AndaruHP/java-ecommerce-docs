@@ -59,8 +59,14 @@ nav:
   - Home: index.md
   - Start here:
       - start-here/index.md
+      - What we are building: start-here/what-we-are-building.md
+      - How to read these docs: start-here/how-to-read.md
       - Glossary: start-here/glossary.md
-  - Big picture: big-picture/index.md
+  - Big picture:
+      - big-picture/index.md
+      - The map: big-picture/the-map.md
+      - One story, end to end: big-picture/one-story.md
+      - Synchronous vs asynchronous: big-picture/sync-vs-async.md
   - Concepts: concepts/index.md
   - Journeys:
       - journeys/index.md

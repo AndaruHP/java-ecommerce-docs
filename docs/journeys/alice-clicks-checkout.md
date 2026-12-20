@@ -2,7 +2,21 @@
 
 Read first: [token](../start-here/glossary.md#token), [JWT](../start-here/glossary.md#jwt), [role](../start-here/glossary.md#role), [gateway](../start-here/glossary.md#gateway). Those words are also defined again on this page, the first time they appear.
 
-This page follows one click. Alice buys one mug from Bob. You will see who calls whom, what is sent, and what comes back. The later concept pages will slow down on each idea. Here the goal is the whole path, told in order.
+This page is for someone who has never seen this shop. You do not need to know the class names. You will follow one purchase, then you can try it.
+
+## Try this first
+
+If the shop is running on your machine:
+
+1. Open [http://localhost:8080](http://localhost:8080).
+2. Log in as `alice` / `alice`.
+3. Open a product, add it to the cart, and open Checkout.
+4. Click **Place order**.
+5. You should land on an order page with status `PAID`. Then open Mailpit at [http://localhost:8025](http://localhost:8025). A confirmation email should appear a moment later.
+
+If you cannot run the shop yet, still read the steps. Each step says who does what. The pictures come after the words.
+
+Alice buys one mug from Bob. The rest of this page is that click, slowed down.
 
 ## The starting situation
 
@@ -18,7 +32,7 @@ These programs need to be running for the happy path: the gateway, Keycloak, car
 
 ### 1. Alice clicks Place order
 
-The storefront checkout page is `frontend/js/app.js`, function `checkoutPage`. If Alice is not logged in, the page only says to log in. It does not send a checkout request.
+If Alice is not logged in, the checkout page only says to log in. It does not send a checkout request.
 
 When she submits the form, the browser builds a `POST` to `/api/1.0/orders`. A **POST** is an HTTP request that asks the server to create something. The browser adds:
 
@@ -44,11 +58,11 @@ The gateway does **not** check that Alice has the `customer` role. A **role** is
 
 ### 3. Order-service checks the token again, and the role
 
-Order-service does not trust the gateway blindly. It checks the JWT again. Then `OrderController.place` requires the `customer` role.
+Order-service does not trust the gateway blindly. It checks the JWT again. Then it requires the `customer` role.
 
 If Bob, who is a seller, sent the same checkout request with his own token, order-service would refuse it. The buyer id stored on the order is the JWT **subject**: Keycloak's stable id for Alice, not the name she types.
 
-The controller also requires the `Idempotency-Key` header. It then calls `OrderService.place`.
+Order-service also requires the `Idempotency-Key` header. Then it starts the checkout work.
 
 ### 4. Order-service looks up the idempotency key
 
@@ -56,7 +70,9 @@ An **idempotency key** is a client-chosen name for one attempt. If the same atte
 
 Alice might double-click Place order. The network might retry. Without a key, each request could create a second order and reserve stock twice.
 
-`OrderService.place` first checks that the key is present and at most 64 characters. Then it looks the key up in the `idempotency_keys` table. If the key is already stored, order-service returns the existing order and does not read the cart, reserve stock, or charge payment again.
+Order-service first checks that the key is present and at most 64 characters. Then it looks the key up. If the key is already stored, order-service returns the existing order and does not read the cart, reserve stock, or charge payment again.
+
+If you try this: place an order, then send the same checkout request again with the **same** key. You should get the same order id, not a second order.
 
 If the key is new, checkout continues.
 
@@ -113,7 +129,7 @@ Payment-service is an in-memory mock. It records a payment, then:
 - `FAILURE` becomes status `FAILED` immediately
 - `DELAY` stays `PENDING`, and about 2 seconds later a background task marks it `SUCCEEDED`
 
-Payment-service then calls order-service back on port 8082: `POST /api/1.0/orders/payments/webhook`, with header `X-Webhook-Secret`. That webhook does not go through the gateway. Order-service also applies the charge result from the HTTP response of the charge call. Applying the same result twice is safe: if the order is no longer `PENDING_PAYMENT`, `applyPayment` does nothing.
+Payment-service then calls order-service back on port 8082: `POST /api/1.0/orders/payments/webhook`, with header `X-Webhook-Secret`. That webhook does not go through the gateway. Order-service also applies the charge result from the HTTP response of the charge call. Applying the same result twice is safe: if the order is no longer `PENDING_PAYMENT`, order-service ignores the second result.
 
 ### 11. Three payment outcomes, then shipping on success
 
@@ -125,13 +141,15 @@ Then order-service tries to clear Alice's cart. Cart clear is outside the orders
 
 The HTTP response is `201 Created` with the order body: id, SKU, quantity, status `PAID`, voucher, buyer id.
 
+If you try this on the storefront, this is the moment the browser leaves Checkout and opens the order page. You should see `PAID`.
+
 **Failure.** Payment status is `FAILED`. Order-service **compensates**: it undoes the earlier successful steps. It releases the stock, releases the voucher if there was one, sets the order to `FAILED`, and marks the saga `COMPENSATED` with last step `RELEASED`. No confirmed event is written. The cart is not cleared.
 
 If the charge call itself throws, order-service treats that as payment failure, compensates, and answers with a payment-unavailable error.
 
-**Delay.** Payment status is still `PENDING`. `applyPayment` ignores that status, so the order stays `PENDING_PAYMENT` and the saga stays `RUNNING`. The HTTP response still returns, with the pending order. About 2 seconds later, payment-service marks the payment `SUCCEEDED` and sends the webhook. Order-service then follows the success path.
+**Delay.** Payment status is still `PENDING`. Order-service ignores that pending status, so the order stays `PENDING_PAYMENT` and the saga stays `RUNNING`. The HTTP response still returns, with the pending order. About 2 seconds later, payment-service marks the payment `SUCCEEDED` and sends the webhook. Order-service then follows the success path.
 
-If the webhook never arrives, `SagaTimeoutJob` runs about once a second. When the 10 second deadline has passed and the order is still `PENDING_PAYMENT`, order-service releases stock and voucher, sets the order to `FAILED`, and marks the saga `TIMED_OUT`.
+If the webhook never arrives, a timeout job in order-service runs about once a second. When the 10 second deadline has passed and the order is still `PENDING_PAYMENT`, order-service releases stock and voucher, sets the order to `FAILED`, and marks the saga `TIMED_OUT`.
 
 Shipping can also fail after payment succeeded. If shipping-service rejects the shipment, order-service compensates: release stock, release voucher, order `FAILED`, saga `COMPENSATED`. The payment mock is not refunded in this project.
 
@@ -148,6 +166,8 @@ Three services listen to `order.order.confirmed.v1`:
 Inventory-service also listens to `order.order.placed.v1`. That listener records the order id in an inbox so a duplicate message is ignored. It does not reserve stock again. Stock was already reserved over HTTP in step 7.
 
 A failed payment does not write `order.order.confirmed.v1`, so no confirmation email is sent.
+
+If you try this: after a successful checkout, refresh Mailpit. You should see one new message. After a failed payment, Mailpit should stay unchanged.
 
 ### 13. The browser opens the order page
 
@@ -283,4 +303,4 @@ Code links (GitHub `main`; some local commits may not be pushed yet):
 - [OrderService.java](https://github.com/AndaruHP/java-ecommerce/blob/main/services/order-service/src/main/java/com/andaru/ecommerce/order/application/OrderService.java)
 - [checkoutPage in app.js](https://github.com/AndaruHP/java-ecommerce/blob/main/frontend/js/app.js)
 
-Verified against java-ecommerce commit `c50eeee`.
+Verified against java-ecommerce commit `84185d1`.
