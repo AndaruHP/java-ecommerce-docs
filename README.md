@@ -1,6 +1,6 @@
-# java-ecommerce documentation
+# Ecommerce project documentation
 
-This repository is the documentation website for [java-ecommerce](https://github.com/AndaruHP/java-ecommerce). It explains how that backend works. It does not contain the application code.
+This repository is the documentation website for the ecommerce project. The application code lives in [AndaruHP/java-ecommerce](https://github.com/AndaruHP/java-ecommerce). This site explains how that backend works. It does not contain the application code.
 
 The site is written in Markdown and built with [Zensical](https://zensical.org/), using an `mkdocs.yml` file in Material for MkDocs format.
 

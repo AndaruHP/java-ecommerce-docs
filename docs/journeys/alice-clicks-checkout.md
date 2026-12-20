@@ -232,37 +232,8 @@ flowchart TD
 | Cart clear | Redis clear fails after `PAID` | Order stays paid; cart may still hold the item |
 | Kafka path | Debezium or Kafka is down | Order is still paid; email and the other listeners wait until the event is published |
 
-## Try it yourself
-
-Use the storefront, or the REST Client file `marketplace.http` in the java-ecommerce repo.
-
-Storefront:
-
-1. Start the services listed in the starting situation.
-2. Log in as `alice` / `alice`.
-3. Open a product Bob already listed, add it to the cart, and open Checkout.
-4. Optionally type `SAVE10`, then click **Place order**.
-5. You should land on the order page with status `PAID`. Open Mailpit at [http://localhost:8025](http://localhost:8025) and look for the confirmation email.
-
-REST Client:
-
-1. Send the four login requests at the top of `marketplace.http`.
-2. Create the demo product as Bob, set stock to 20, add `DEMO-SKU-1` to Alice's cart.
-3. Send `POST {{gateway}}/api/1.0/orders` with Alice's token, a fresh `Idempotency-Key`, and the mock headers.
-4. Send the same request again with the **same** key. You should get the same order id.
-5. To see failure, place a new order with a new key and `X-Mock-Payment: FAILURE`. Stock should come back. No confirmation email should appear.
-6. To see delay, use `X-Mock-Payment: DELAY`. The first response can still be `PENDING_PAYMENT`. After about 2 seconds, fetch the order again.
-
-## What to remember
-
-- Checkout is one customer request to the gateway, then a saga inside order-service: read cart, reserve stock, save the order, charge payment, then ship or compensate.
-- Alice's token reads her cart. Order-service uses its own machine token for inventory, payment, shipping, and promotion.
-- The idempotency key makes a double click or a retry return the same order.
-- The order row and the outbox event commit in one database transaction. Kafka publish happens after that commit.
-- Payment has three mock outcomes: success, failure, and delay. Delay either finishes by webhook or dies at the 10 second saga deadline.
-
-## Where this was checked
-
+<!--
+Checked files:
 - `frontend/js/app.js` (`checkoutPage`, `api`, `orderPage`, login token storage)
 - `services/gateway/src/main/resources/application.yml`
 - `services/gateway/src/main/java/com/andaru/ecommerce/gateway/SecurityConfig.java`
@@ -302,5 +273,6 @@ Code links (GitHub `main`; some local commits may not be pushed yet):
 - [OrderController.java](https://github.com/AndaruHP/java-ecommerce/blob/main/services/order-service/src/main/java/com/andaru/ecommerce/order/adapter/in/web/OrderController.java)
 - [OrderService.java](https://github.com/AndaruHP/java-ecommerce/blob/main/services/order-service/src/main/java/com/andaru/ecommerce/order/application/OrderService.java)
 - [checkoutPage in app.js](https://github.com/AndaruHP/java-ecommerce/blob/main/frontend/js/app.js)
+-->
 
-Verified against java-ecommerce commit `84185d1`.
+Verified against ecommerce project commit `98a8686`.

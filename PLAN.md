@@ -258,12 +258,12 @@ Do one phase, then stop and report to Andaru. Do not chain phases unless he says
 - [x] **Phase 0: scaffold.** Git repo, `.gitignore`, `requirements.txt`, `mkdocs.yml`, empty section index pages, style guide, page templates, glossary seed, a hidden Mermaid test page. Confirm `zensical serve` shows the nav and renders one `sequenceDiagram` and one `flowchart`. Add `.github/workflows/docs.yml` (build on every push; deploy to Pages only from `main`), but do not create the GitHub repo or push.
 - [x] **Phase 1: pilot page** (section 8), plus the glossary entries it needs. Stop for Andaru's feedback on tone and depth. Adjust the style guide with whatever he says before continuing.
 - [x] **Phase 2: Start here + Big picture.**
-- [ ] **Phase 3: Concepts** (in the order of section 5).
-- [ ] **Phase 4: Journeys.**
-- [ ] **Phase 5: Services.**
-- [ ] **Phase 6: How-to.**
-- [ ] **Phase 7: Operations.**
-- [ ] **Phase 8: Milestones port** with banners and links.
+- [x] **Phase 3: Concepts** (in the order of section 5).
+- [x] **Phase 4: Journeys.**
+- [x] **Phase 5: Services.**
+- [x] **Phase 6: How-to.**
+- [x] **Phase 7: Operations.**
+- [x] **Phase 8: Milestones port** with banners and links.
 - [ ] **Phase 9: publish.** Only when Andaru asks: he creates (or approves creating) the GitHub repo, pushes, and enables Pages with source "GitHub Actions".
 
 Done for each page means: follows the template, every term defined or linked, diagram renders, links resolve in `zensical build` without warnings, "Verified against" filled in.

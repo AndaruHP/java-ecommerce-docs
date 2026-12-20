@@ -1,18 +1,14 @@
 # Glossary
 
-Every term used on this site will get an entry here: one or two plain sentences, plus a link to the concept page when that page exists. Each page still defines a term the first time it uses it. This glossary is a lookup.
-
-## Try this first
-
-If a page uses a word you do not know, search this glossary for that word. Then go back to the page and reread the sentence. You should be able to finish the sentence without guessing.
+Every term used on this site has an entry here: one or two plain sentences, plus a link to the concept page when that page exists. Each page still defines a term the first time it uses it. This glossary is a lookup.
 
 ## Token
 
-A **token** is a signed piece of data that proves who you are. After login, the browser sends Alice's token on later API requests so the shop does not ask for her password again.
+A **token** is a signed piece of data that proves who you are. After login, the browser sends Alice's token on later API requests so the shop does not ask for her password again. See [Tokens and JWT](../concepts/tokens-and-jwt.md).
 
 ## JWT
 
-A **JWT** (JSON Web Token) is the token format this project uses. It is a signed string. Services check the signature and then read claims such as Alice's user id and roles.
+A **JWT** (JSON Web Token) is the token format this project uses. It is a signed string. Services check the signature and then read claims such as Alice's user id and roles. See [Tokens and JWT](../concepts/tokens-and-jwt.md).
 
 ## Role
 
@@ -20,19 +16,19 @@ A **role** is a label on an account, such as `customer`, `seller`, `admin`, or `
 
 ## Gateway
 
-The **gateway** is the single HTTP front door of java-ecommerce, on port 8080. The browser calls the gateway. The gateway checks the token and the rate limit, then forwards the request to the service that owns that path.
+The **gateway** is the single HTTP front door of the ecommerce project, on port 8080. The browser calls the gateway. The gateway checks the token and the rate limit, then forwards the request to the service that owns that path. See [API gateway](../concepts/api-gateway.md).
 
 ## Idempotency key
 
-An **idempotency key** is a client-chosen name for one attempt, sent as the `Idempotency-Key` header. If the same key arrives twice, order-service returns the first order instead of creating a second one.
+An **idempotency key** is a client-chosen name for one attempt, sent as the `Idempotency-Key` header. If the same key arrives twice, order-service returns the first order instead of creating a second one. See [Idempotency](../concepts/idempotency.md).
 
 ## Saga
 
-A **saga** is a process that spans several services and must finish or be undone. Checkout's saga lives in order-service. It tracks whether stock was reserved, whether payment finished, and whether the process completed, compensated, or timed out.
+A **saga** is a process that spans several services and must finish or be undone. Checkout's saga lives in order-service. It tracks whether stock was reserved, whether payment finished, and whether the process completed, compensated, or timed out. See [Saga orchestration](../concepts/saga-orchestration.md).
 
 ## Compensation
 
-**Compensation** is the undo path of a saga. If payment fails, order-service releases the reserved stock and voucher, marks the order `FAILED`, and marks the saga `COMPENSATED`.
+**Compensation** is the undo path of a saga. If payment fails, order-service releases the reserved stock and voucher, marks the order `FAILED`, and marks the saga `COMPENSATED`. See [Saga orchestration](../concepts/saga-orchestration.md).
 
 ## Transaction
 
@@ -40,11 +36,11 @@ A **transaction** is a database unit of work that commits completely or not at a
 
 ## Outbox
 
-The **outbox** is a table in the orders database. Order-service writes the event there in the same transaction as the order. A later publisher (Debezium locally, or a poller in tests) copies that row to Kafka.
+The **outbox** is a table in the orders database. Order-service writes the event there in the same transaction as the order. A later publisher (Debezium locally, or a poller in tests) copies that row to Kafka. See [Transactional outbox](../concepts/transactional-outbox.md).
 
 ## Kafka topic
 
-A **Kafka topic** is a named stream of messages. Other services subscribe to a topic and react when a new message arrives. Checkout writes `order.order.placed.v1` and, after success, `order.order.confirmed.v1`.
+A **Kafka topic** is a named stream of messages. Other services subscribe to a topic and react when a new message arrives. Checkout writes `order.order.placed.v1` and, after success, `order.order.confirmed.v1`. See [Kafka basics](../concepts/kafka-basics.md).
 
 ## Event
 
@@ -52,7 +48,7 @@ An **event** is a recorded fact, such as "this order was placed" or "this order 
 
 ## Client credentials
 
-**Client credentials** is a login grant for a program, not a person. Order-service uses it to get a machine token with the `service` role, then calls inventory, payment, shipping, and promotion.
+**Client credentials** is a login grant for a program, not a person. Order-service uses it to get a machine token with the `service` role, then calls inventory, payment, shipping, and promotion. See [Client credentials](../concepts/client-credentials.md).
 
 ## SKU
 
@@ -60,7 +56,7 @@ A **SKU** (stock keeping unit) is the code for one sellable item, such as `DEMO-
 
 ## Rate limit
 
-A **rate limit** is a cap on how many requests a client may send in a short time. The gateway enforces it. Over the cap, the gateway answers `429 Too Many Requests`.
+A **rate limit** is a cap on how many requests a client may send in a short time. The gateway enforces it. Over the cap, the gateway answers `429 Too Many Requests`. See [Rate limiting](../concepts/rate-limiting.md).
 
 ## Webhook
 
@@ -68,11 +64,11 @@ A **webhook** is an HTTP call that one service makes to another when something f
 
 ## Debezium
 
-**Debezium** watches the Postgres write-ahead log and publishes new outbox rows to Kafka. Locally it is the publisher. The in-process outbox poller is off unless tests turn it on.
+**Debezium** watches the Postgres write-ahead log and publishes new outbox rows to Kafka. Locally it is the publisher. The in-process outbox poller is off unless tests turn it on. See [Debezium](../concepts/debezium.md).
 
 ## Service
 
-A **service** is one small program with one job, such as catalog-service for products or cart-service for carts. java-ecommerce is a gateway plus 13 services. See [The map](../big-picture/the-map.md).
+A **service** is one small program with one job, such as catalog-service for products or cart-service for carts. The ecommerce project is a gateway plus 13 services. See [The map](../big-picture/the-map.md).
 
 ## Storefront
 
@@ -104,7 +100,7 @@ An **admin** is a logged-in account that can approve sellers, hide products, and
 
 ## Kafka
 
-**Kafka** is a log of messages. A producer writes to a topic. Consumers read later. Checkout uses Kafka so email and other reactions can happen after the order is already paid.
+**Kafka** is a log of messages. A producer writes to a topic. Consumers read later. Checkout uses Kafka so email and other reactions can happen after the order is already paid. See [Kafka basics](../concepts/kafka-basics.md).
 
 ## Synchronous
 
@@ -144,4 +140,4 @@ A **port** is the numbered door a program listens on. The gateway uses 8080. Cat
 
 ## Microservice
 
-A **microservice** is a service in a system that is split by job. In these docs, "service" is the usual word. The idea is the same: catalog does not own orders, and orders do not own stock.
+A **microservice** is a service in a system that is split by job. In these docs, "service" is the usual word. The idea is the same: catalog does not own orders, and orders do not own stock. See [Microservices](../concepts/microservices.md).

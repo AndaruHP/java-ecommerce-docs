@@ -1,12 +1,12 @@
-site_name: java-ecommerce
+site_name: ecommerce project
 site_description: >-
-  Slow, plain-language documentation for the java-ecommerce multi-vendor
+  Technical documentation for the ecommerce project, a multi-vendor shop
   backend. Written for readers who know basic Java and HTTP, and have never
   seen microservices.
-site_url: https://andaruhp.github.io/java-ecommerce-mkdocs/
+site_url: https://andaruhp.github.io/java-ecommerce-docs/
 
-repo_name: AndaruHP/java-ecommerce-mkdocs
-repo_url: https://github.com/AndaruHP/java-ecommerce-mkdocs
+repo_name: AndaruHP/java-ecommerce-docs
+repo_url: https://github.com/AndaruHP/java-ecommerce-docs
 
 theme:
   name: material
@@ -33,7 +33,7 @@ extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/AndaruHP/java-ecommerce
-      name: java-ecommerce source code
+      name: ecommerce project source code
 
 plugins:
   - search
@@ -67,13 +67,72 @@ nav:
       - The map: big-picture/the-map.md
       - One story, end to end: big-picture/one-story.md
       - Synchronous vs asynchronous: big-picture/sync-vs-async.md
-  - Concepts: concepts/index.md
+  - Concepts:
+      - concepts/index.md
+      - Microservices: concepts/microservices.md
+      - Hexagonal architecture: concepts/hexagonal-architecture.md
+      - API gateway: concepts/api-gateway.md
+      - HTTP API design: concepts/http-api-design.md
+      - Authentication and authorization: concepts/authentication-and-authorization.md
+      - Tokens and JWT: concepts/tokens-and-jwt.md
+      - Login with PKCE: concepts/login-pkce.md
+      - Client credentials: concepts/client-credentials.md
+      - Databases per service: concepts/databases-per-service.md
+      - Optimistic locking: concepts/optimistic-locking.md
+      - Resilience: concepts/resilience.md
+      - Kafka basics: concepts/kafka-basics.md
+      - Transactional outbox: concepts/transactional-outbox.md
+      - Debezium: concepts/debezium.md
+      - Idempotency: concepts/idempotency.md
+      - Retry and dead-letter topics: concepts/retry-and-dlt.md
+      - Avro and Schema Registry: concepts/avro-and-schema-registry.md
+      - Saga orchestration: concepts/saga-orchestration.md
+      - Saga tracking: concepts/saga-tracking.md
+      - Caching: concepts/caching.md
+      - CQRS search: concepts/cqrs-search.md
+      - Rate limiting: concepts/rate-limiting.md
+      - Observability: concepts/observability.md
   - Journeys:
       - journeys/index.md
+      - Logging in from the storefront: journeys/login-from-storefront.md
+      - Bob becomes a seller: journeys/bob-becomes-a-seller.md
+      - Bob lists a product: journeys/bob-lists-a-product.md
+      - Alice browses and searches: journeys/alice-browses-and-searches.md
       - What happens when Alice clicks Checkout: journeys/alice-clicks-checkout.md
-  - Services: services/index.md
-  - How-to: how-to/index.md
-  - Operations: operations/index.md
+      - Payment fails or is delayed: journeys/payment-fails-or-is-delayed.md
+      - Alice reviews the product: journeys/alice-reviews-the-product.md
+      - Carol moderates and reads payouts: journeys/carol-moderates-and-reads-payouts.md
+  - Services:
+      - services/index.md
+      - Gateway: services/gateway.md
+      - Catalog: services/catalog.md
+      - Inventory: services/inventory.md
+      - Order: services/order.md
+      - Identity: services/identity.md
+      - Cart: services/cart.md
+      - Payment: services/payment.md
+      - Shipping: services/shipping.md
+      - Promotion: services/promotion.md
+      - Notification: services/notification.md
+      - Review: services/review.md
+      - Search: services/search.md
+      - Recommendation: services/recommendation.md
+      - Admin: services/admin.md
+      - Storefront: services/storefront.md
+  - How-to:
+      - how-to/index.md
+      - Run locally: how-to/run-locally.md
+      - Try the APIs: how-to/try-the-apis.md
+      - Troubleshooting: how-to/troubleshooting.md
+  - Operations:
+      - operations/index.md
+      - CI pipeline: operations/ci-pipeline.md
+      - Static analysis: operations/static-analysis.md
+      - Security scanning: operations/security-scanning.md
+      - E2E and images: operations/e2e-and-images.md
+      - Dashboards and SLO alerts: operations/dashboards-and-slo-alerts.md
+      - Load tests with k6: operations/load-tests-k6.md
+      - Profiling: operations/profiling.md
   - Milestones: milestones/index.md
   - Contributing:
       - contributing/index.md

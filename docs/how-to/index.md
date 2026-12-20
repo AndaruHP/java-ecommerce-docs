@@ -1,5 +1,7 @@
 # How-to
 
-This section will give practical steps: how to run the system locally with limited RAM, how to try the APIs with a REST Client `.http` file, and how to recognise errors that have already come up.
+This section is for recipes. Use it when you want to do a task, not when you want the slow explanation of an idea.
 
-These pages are not written yet.
+- [Run the shop locally with limited RAM](run-locally.md)
+- [Try the APIs with the REST Client file](try-the-apis.md)
+- [Troubleshooting](troubleshooting.md)

@@ -1,7 +1,19 @@
 # Services
 
-This section is a reference. You look a service up when you need its port, endpoints, events, or configuration. You do not read these pages in order.
+This section explains each program: the job it owns, the flow inside it, the data it keeps, and the important code. These pages assume the shop is already running.
 
-There will be one page per service: gateway, catalog, inventory, order, identity, cart, payment, shipping, promotion, notification, review, search, recommendation, admin, plus the HTML storefront.
-
-These pages are not written yet.
+- [Gateway](gateway.md)
+- [Catalog service](catalog.md)
+- [Inventory service](inventory.md)
+- [Order service](order.md)
+- [Identity service](identity.md)
+- [Cart service](cart.md)
+- [Payment service](payment.md)
+- [Shipping service](shipping.md)
+- [Promotion service](promotion.md)
+- [Notification service](notification.md)
+- [Review service](review.md)
+- [Search service](search.md)
+- [Recommendation service](recommendation.md)
+- [Admin service](admin.md)
+- [HTML storefront](storefront.md)

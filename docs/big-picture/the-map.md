@@ -1,22 +1,10 @@
 # The map
 
-Read first: [What we are building](../start-here/what-we-are-building.md), [gateway](../start-here/glossary.md#gateway).
+Read first: [What we are building](../start-here/what-we-are-building.md), [Microservices](../concepts/microservices.md).
 
 This page answers one question: which program owns which job, and where does that program keep its data?
 
-The repo has 14 Maven modules under `services/`: the gateway, plus 13 shop services. The browser talks to the gateway. The gateway forwards to the service that owns the path.
-
-## Try this first
-
-If the shop is running:
-
-1. Open [http://localhost:8080](http://localhost:8080) as a guest.
-2. Open Catalog. That page asked the gateway for products. Catalog-service answered. You did not call port 8083 yourself.
-3. Open Search and type a word. Search-service answered, through the same gateway.
-4. Log in as `alice` / `alice` and open Cart. Cart-service answered. A guest cannot do this.
-5. If you want to see the split more clearly, open [http://localhost:8080/api/1.0/products?page=0&size=20](http://localhost:8080/api/1.0/products?page=0&size=20). You should get JSON from the gateway, not from a second website.
-
-To use the storefront, you only need port 8080. The other ports matter when you run or debug the shop.
+The ecommerce project has 14 Maven modules under `services/`: the gateway, plus 13 shop services. The browser talks to the gateway on port 8080. The gateway forwards each `/api/1.0` path to the service that owns it.
 
 ## Why split at all
 
@@ -24,7 +12,7 @@ If one program owned products, stock, carts, payments, and email, a change to se
 
 This shop splits those jobs. Payment can be a stand-in without rewriting the catalog. Search can use a different database from products. Email can happen after the order is already paid. A crash in one job stays closer to that job.
 
-The cost is real. A purchase now needs several programs to be running. The [checkout journey](../journeys/alice-clicks-checkout.md) shows that cost in one click.
+The cost is real. A purchase now needs several programs to be running. Checkout is an HTTP saga across those programs, not one database transaction.
 
 ## Who owns what
 
@@ -49,11 +37,11 @@ A **service** is one of these programs. Each one has a port on localhost. Storag
 
 Keycloak on port 8180 is not in that table. It owns login, passwords, and roles. Identity-service owns shop profile data, such as a shipping address.
 
-Postgres, MongoDB, Redis, and OpenSearch are different kinds of stores. You do not need their internals on this page. You only need to know that this shop does not put every fact in one database.
+Postgres, MongoDB, Redis, and OpenSearch are different kinds of stores. This shop does not put every fact in one database.
 
 ## The shopping path
 
-The first diagram is only the path a guest or Alice uses to look and buy. Other services exist. They are in the table.
+The first diagram is only the path a guest or a customer uses to look and buy. Other services exist. They are in the table.
 
 ```mermaid
 flowchart TD
@@ -68,15 +56,11 @@ flowchart TD
   Order --> Postgres[(Postgres)]
 ```
 
-In that picture, **Catalog** is catalog-service, **Search** is search-service, **Cart** is cart-service, and **Order** is order-service.
-
-Checkout then calls more services over HTTP: inventory, payment, shipping, and sometimes promotion. Those calls are not drawn here, so the picture stays small. The checkout journey draws them.
+Checkout then calls more services over HTTP: inventory, payment, shipping, and sometimes promotion. Those calls are not drawn here, so the picture stays small. The [order service](../services/order.md) page names them.
 
 ## After a product or an order changes
 
 Some work does not happen inside the browser request. Catalog-service publishes `catalog.catalog.product.changed.v1` so search-service can update OpenSearch. After a successful checkout, order-service records `order.order.confirmed.v1`. Notification, review, and recommendation listen for that.
-
-The second diagram is only that later path for a confirmed order.
 
 ```mermaid
 flowchart LR
@@ -88,7 +72,7 @@ flowchart LR
   Kafka --> Reco[Recommendation]
 ```
 
-**Kafka** is a log of messages. **Debezium** copies new outbox rows from Postgres into Kafka. The next Big picture page, [Synchronous vs asynchronous](sync-vs-async.md), slows this down.
+**Kafka** is a log of messages. **Debezium** copies new outbox rows from Postgres into Kafka. [Synchronous vs asynchronous](sync-vs-async.md) slows this down.
 
 ## What the gateway does not hide
 
@@ -96,43 +80,16 @@ The gateway is the front door. It is not a wall around every service.
 
 Payment-service and promotion-service have no gateway route. A customer using the storefront never calls them. Order-service does.
 
-Shipping-service and notification-service do have gateway routes now. The services still require the `service` role, so Alice's customer token is not enough.
+Shipping-service and notification-service do have gateway routes. Those services still require the `service` role, so a customer token is not enough.
 
-Admin-service has no database. When Carol opens payouts, admin-service asks payment-service, using Carol's token.
+Admin-service has no database. When an admin opens payouts, admin-service asks payment-service, using the admin token.
 
-## What to remember
+Verified against ecommerce project commit `98a8686`.
 
-- The browser talks to the gateway on port 8080. The gateway forwards to the service that owns the path.
-- There are 13 shop services behind the gateway. Each owns one job.
-- Storage is mixed: Postgres, MongoDB, Redis, OpenSearch, and some in-memory stand-ins.
-- Payment and promotion are not on the gateway. Checkout still uses them, through order-service.
-- Some work waits for the HTTP response. Some work happens later, through Kafka.
-
-## Where this was checked
-
-- `services/gateway/src/main/resources/application.yml`
-- `services/gateway/src/main/java/com/andaru/ecommerce/gateway/SecurityConfig.java`
-- `services/catalog-service/src/main/resources/application.yml`
-- `services/inventory-service/src/main/resources/application.yml`
-- `services/order-service/src/main/resources/application.yml`
-- `services/identity-service/src/main/resources/application.yml`
-- `services/cart-service/src/main/resources/application.yml`
-- `services/payment-service/src/main/resources/application.yml`
-- `services/payment-service/src/main/java/com/andaru/ecommerce/payment/adapter/out/memory/InMemoryPayments.java`
-- `services/shipping-service/src/main/resources/application.yml`
-- `services/shipping-service/src/main/java/com/andaru/ecommerce/shipping/adapter/out/memory/InMemoryShipments.java`
-- `services/promotion-service/src/main/resources/application.yml`
-- `services/promotion-service/src/main/java/com/andaru/ecommerce/promotion/adapter/out/memory/InMemoryVouchers.java`
-- `services/notification-service/src/main/resources/application.yml`
-- `services/notification-service/src/main/java/com/andaru/ecommerce/notification/adapter/out/memory/InMemoryDeliveries.java`
-- `services/review-service/src/main/resources/application.yml`
-- `services/search-service/src/main/resources/application.yml`
-- `services/recommendation-service/src/main/resources/application.yml`
-- `services/admin-service/src/main/resources/application.yml`
-- `services/admin-service/src/main/java/com/andaru/ecommerce/admin/application/AdminService.java`
-- `services/catalog-service/src/main/java/com/andaru/ecommerce/catalog/adapter/out/kafka/KafkaProductEvents.java`
-- `services/search-service/src/main/java/com/andaru/ecommerce/search/adapter/in/kafka/ProductChangedListener.java`
-- `deploy/debezium/orders-outbox.json`
-- `marketplace.http`
-
-Verified against java-ecommerce commit `84185d1`.
+<!--
+Checked files:
+- services/gateway/src/main/resources/application.yml
+- services/gateway/src/main/java/com/andaru/ecommerce/gateway/SecurityConfig.java
+- services/*/src/main/resources/application.yml
+- deploy/debezium/orders-outbox.json
+-->

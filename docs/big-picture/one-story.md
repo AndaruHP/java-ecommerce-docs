@@ -2,94 +2,65 @@
 
 Read first: [What we are building](../start-here/what-we-are-building.md), [The map](the-map.md).
 
-This page tells one purchase at a high level. It does not replace the slow checkout journey. It shows the whole shop as one story, then points you at the page that walks every call.
+This page tells one purchase as the main technical path. It does not replace the slower checkout journey. It shows how listing, login, cart, saga, and later Kafka work fit together.
 
-Alice buys one mug from Bob.
+A seller lists a mug. A customer buys one unit of `DEMO-SKU-1`.
 
-## Try this first
+## Before the customer arrives
 
-If the shop is running:
+The seller lists the mug in catalog-service. Catalog stores the product in MongoDB, evicts cache keys, and publishes `catalog.catalog.product.changed.v1`. Search-service hears that message and updates OpenSearch, so a later search for "mug" can find it.
 
-1. Log in as `bob` / `bob`. If the catalog is empty, open Seller and create a product. Use SKU `DEMO-SKU-1`, price `75000.00` IDR, and stock 20.
-2. Log out. Open Catalog as a guest. You should see the mug. You should not be able to add it to a cart until you log in.
-3. Log in as `alice` / `alice`. Open the mug, add it to the cart, and check out.
-4. You should land on an order page with status `PAID`.
-5. Open Mailpit at [http://localhost:8025](http://localhost:8025). A confirmation email should appear a moment later.
-6. Go back to the product page. After a successful paid order, Alice can write a review.
-
-If any of those screens fail, stop and read the matching step below. The slow version of the pay click is [What happens when Alice clicks Checkout](../journeys/alice-clicks-checkout.md).
-
-## Before Alice arrives
-
-Bob lists the mug in catalog-service. Catalog stores the product in MongoDB. Catalog also publishes a product-changed message. Search-service hears that message and updates OpenSearch, so a later search for "mug" can find it.
-
-Bob sets stock in inventory-service. Stock lives in Postgres, separate from the product document. A product can exist with zero stock. The product page asks inventory for the remaining count.
+The seller sets stock in inventory-service. Stock lives in Postgres, separate from the product document. A product can exist with zero stock. The product page asks inventory for the remaining count.
 
 A guest can see both of those reads. A guest cannot buy.
 
-## Alice shops
+## The customer shops
 
-Alice logs in at Keycloak and comes back with a token. She adds `DEMO-SKU-1` to her cart. Cart-service stores that cart in Redis, under Alice's user id. The cart in this project allows one seller at a time.
+The customer logs in at Keycloak with PKCE and comes back with a token. Adding `DEMO-SKU-1` to the cart stores that cart in Redis, under the JWT `sub`. The cart allows one seller at a time. Checkout still accepts only one SKU.
 
-When she clicks Place order, the browser sends one request to the gateway. Order-service then does the checkout work: read the cart, reserve stock, save the order, charge the mock payment, and book the mock shipment.
+When the customer clicks Place order, the browser sends one request to the gateway: `POST /api/1.0/orders` with an `Idempotency-Key`. Order-service then runs the saga: read the cart with the buyer token, reserve stock with the machine token, save the pending order and outbox row, charge the mock payment, and book the mock shipment.
 
 If payment succeeds, the order becomes `PAID` and the browser opens the order page. That HTTP response does not wait for the email.
 
 ## After the order is paid
 
-Order-service writes a confirmed event. Debezium copies it to Kafka. Then three services react:
+Order-service writes `order.order.confirmed.v1` to the outbox in the same Postgres transaction as the paid update. Debezium copies that row to Kafka. Then three services react:
 
-- notification-service sends the Mailpit email
-- review-service remembers that Alice bought this SKU on this order
-- recommendation-service records the purchase for later "bought together" lists
+- notification-service sends the Mailpit email to `buyer@marketplace.local`
+- review-service remembers that this buyer bought this SKU on this order
+- recommendation-service records the purchase for later trending and bought-together lists
 
-Alice can refresh the order page and see the saga status. She can write one review for that order.
+The customer can refresh the order page and see the saga status. One review is allowed for that order.
 
 ## The story in one diagram
 
-The sections above are the full story. This picture only shows the main hand-offs.
-
 ```mermaid
 flowchart TD
-  Bob[Bob] --> Gateway[Gateway]
+  Seller[Seller lists mug] --> Gateway[Gateway]
   Gateway --> Catalog[Catalog]
-  Alice[Alice] --> Gateway
-  Gateway --> Order[Order]
+  Customer[Customer checks out] --> Gateway
+  Gateway --> Order[Order saga]
   Order --> Paid[PAID]
   Order --> Kafka[Kafka]
   Kafka --> Mailpit[Mailpit]
 ```
 
-**Catalog** here stands for the product listing path, including inventory for stock. **Order** stands for checkout, including cart, payment, and shipping. The checkout journey names those extra services.
+**Catalog** here stands for the product listing path, including inventory for stock. **Order** stands for checkout, including cart, payment, and shipping.
 
-## Where Carol fits
+## Where the admin fits
 
-Carol is not on the happy-path purchase. She uses admin-service. She can approve a seller application, hide a listing, and read payouts after successful payments.
+The admin is not on the happy-path purchase. Admin-service can approve a seller application, hide a listing, and read payouts after successful payments.
 
-Bob is already a seller in the local login data. A brand-new applicant can be marked approved in identity-service. The current identity-service does not add the seller role in Keycloak. That is a ceiling of this shop today.
+A local seller account already has the seller role in Keycloak. A brand-new applicant can be marked `APPROVED` in identity-service. Identity-service does not add the seller role in Keycloak. That is a ceiling of this shop today.
 
-## What to remember
+Verified against ecommerce project commit `98a8686`.
 
-- Bob lists the product and sets stock before Alice can buy.
-- Guests can browse and search. Alice must log in to use a cart and check out.
-- Checkout is one browser request. Order-service then talks to the other checkout services.
-- `PAID` can appear before the email. The email is later work.
-- The slow, click-by-click version of payment is the checkout journey.
-
-## Where this was checked
-
-- `frontend/js/app.js` (`catalogPage`, `searchPage`, `checkoutPage`, `orderPage`, `sellerPage`, `adminPage`)
-- `services/catalog-service/src/main/java/com/andaru/ecommerce/catalog/adapter/in/web/ProductController.java`
-- `services/catalog-service/src/main/java/com/andaru/ecommerce/catalog/adapter/out/kafka/KafkaProductEvents.java`
-- `services/search-service/src/main/java/com/andaru/ecommerce/search/adapter/in/kafka/ProductChangedListener.java`
-- `services/inventory-service/src/main/java/com/andaru/ecommerce/inventory/adapter/in/web/StockController.java`
-- `services/cart-service/src/main/java/com/andaru/ecommerce/cart/adapter/in/web/CartController.java`
-- `services/order-service/src/main/java/com/andaru/ecommerce/order/application/OrderService.java`
-- `services/notification-service/src/main/java/com/andaru/ecommerce/notification/adapter/in/kafka/OrderConfirmedListener.java`
-- `services/review-service/src/main/java/com/andaru/ecommerce/review/adapter/in/kafka/OrderConfirmedListener.java`
-- `services/recommendation-service/src/main/java/com/andaru/ecommerce/recommendation/adapter/in/kafka/OrderConfirmedListener.java`
-- `services/identity-service/src/main/java/com/andaru/ecommerce/identity/application/IdentityService.java`
-- `services/admin-service/src/main/java/com/andaru/ecommerce/admin/adapter/in/web/AdminController.java`
-- `deploy/keycloak/marketplace-realm.json`
-
-Verified against java-ecommerce commit `84185d1`.
+<!--
+Checked files:
+- frontend/js/app.js
+- services/catalog-service/src/main/java/com/andaru/ecommerce/catalog/application/ProductService.java
+- services/order-service/src/main/java/com/andaru/ecommerce/order/application/OrderService.java
+- services/notification-service/src/main/java/com/andaru/ecommerce/notification/application/NotificationService.java
+- services/identity-service/src/main/java/com/andaru/ecommerce/identity/application/IdentityService.java
+- services/admin-service/src/main/java/com/andaru/ecommerce/admin/application/AdminService.java
+-->
