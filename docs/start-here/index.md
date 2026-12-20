@@ -8,4 +8,4 @@ The pages planned for this section:
 - How to read these docs
 - [Glossary](glossary.md)
 
-Those first two pages are not written yet.
+Those first two pages are not written yet. The glossary already has the terms used by the checkout journey.

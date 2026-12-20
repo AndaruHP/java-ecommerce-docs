@@ -4,7 +4,7 @@ This site explains how **java-ecommerce** works. java-ecommerce is a multi-vendo
 
 The pages here are written slowly. They assume you know basic Java and what an HTTP request is. They do not assume you have seen microservices, Kafka, OAuth2, or Docker Compose.
 
-This site is still being built. The navigation on the left already shows the planned sections. Most of those sections are placeholders until later phases fill them in.
+This site is still being built. The first real page is the checkout journey. Most other sections are still placeholders.
 
 ## Who this is for
 
@@ -13,6 +13,6 @@ This site is still being built. The navigation on the left already shows the pla
 
 ## Where to start
 
-When the first real pages exist, start with **Start here**. Until then, the contributing pages hold the style guide and page templates that every later page must follow.
+Read [What happens when Alice clicks Checkout](journeys/alice-clicks-checkout.md). It follows one purchase from the browser click to the confirmation email.
 
 The application code lives in a separate repository: [AndaruHP/java-ecommerce](https://github.com/AndaruHP/java-ecommerce).

@@ -256,7 +256,7 @@ Glossary entries this page will need at minimum: token, JWT, role, gateway, idem
 Do one phase, then stop and report to Andaru. Do not chain phases unless he says so.
 
 - [x] **Phase 0: scaffold.** Git repo, `.gitignore`, `requirements.txt`, `mkdocs.yml`, empty section index pages, style guide, page templates, glossary seed, a hidden Mermaid test page. Confirm `zensical serve` shows the nav and renders one `sequenceDiagram` and one `flowchart`. Add `.github/workflows/docs.yml` (build on every push; deploy to Pages only from `main`), but do not create the GitHub repo or push.
-- [ ] **Phase 1: pilot page** (section 8), plus the glossary entries it needs. Stop for Andaru's feedback on tone and depth. Adjust the style guide with whatever he says before continuing.
+- [x] **Phase 1: pilot page** (section 8), plus the glossary entries it needs. Stop for Andaru's feedback on tone and depth. Adjust the style guide with whatever he says before continuing.
 - [ ] **Phase 2: Start here + Big picture.**
 - [ ] **Phase 3: Concepts** (in the order of section 5).
 - [ ] **Phase 4: Journeys.**

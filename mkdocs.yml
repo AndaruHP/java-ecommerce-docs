@@ -62,7 +62,9 @@ nav:
       - Glossary: start-here/glossary.md
   - Big picture: big-picture/index.md
   - Concepts: concepts/index.md
-  - Journeys: journeys/index.md
+  - Journeys:
+      - journeys/index.md
+      - What happens when Alice clicks Checkout: journeys/alice-clicks-checkout.md
   - Services: services/index.md
   - How-to: how-to/index.md
   - Operations: operations/index.md
