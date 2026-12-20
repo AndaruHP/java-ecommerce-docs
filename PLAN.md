@@ -306,7 +306,7 @@ Ports on localhost:
 | 4318, 4317 | OpenTelemetry collector |
 | 8025, 1025 | Mailpit (web, SMTP) |
 
-Storage per service: catalog and review use MongoDB; inventory, order, identity, payment, shipping, promotion and notification use Postgres; cart uses Redis; search uses OpenSearch; recommendation uses Redis and OpenSearch; admin has no database of its own (it aggregates identity, catalog and payment).
+Storage per service: catalog uses MongoDB; review uses MongoDB for review documents and Postgres for purchase eligibility; inventory, order, identity, payment, shipping, promotion, and notification use Postgres; cart uses Redis; search uses OpenSearch; recommendation uses Redis and OpenSearch; admin has no database of its own (it aggregates identity, catalog and payment).
 
 Auth (Keycloak realm `marketplace`):
 

@@ -41,13 +41,13 @@ public List<PayoutLine> succeeded(String accessToken) {
 			.body(PaymentView[].class);
 ```
 
-Payment list is in-memory and fake-priced, so payouts disappear when payment-service restarts.
+Payment rows live in Postgres and use a fake gross, so payouts survive a payment-service restart. The amounts are still the mock ledger, not the cart price.
 
 ## Related concepts
 
 [Authentication and authorization](../concepts/authentication-and-authorization.md), [API gateway](../concepts/api-gateway.md)
 
-Verified against ecommerce project commit `98a8686`.
+Verified against ecommerce project commit `02b2009`.
 
 <!--
 Checked files:

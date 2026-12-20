@@ -22,9 +22,18 @@ Wait until [http://localhost:8180](http://localhost:8180) opens.
 
 Send the login requests first. Use the `$` JSONPath from the file comments. Tokens expire after about 5 minutes.
 
-## Identity-service cannot find its database
+## A SQL service cannot find its database
 
-Postgres init SQL runs only on an empty volume. If the volume already existed from an older run, create the `identity` database and user by hand. The original steps are in [M16 — identity-service](../milestones/16-identity-service.md).
+Postgres init SQL runs only on an empty volume. If `inventory_pg` already existed from an older run, Compose will not create the newer databases. That includes `identity`, `payments`, `shipping`, `promotions`, `notifications`, and `reviews`.
+
+Create the missing user and database by hand, matching `deploy/postgres/init.sql`. For example:
+
+```powershell
+docker compose exec postgres psql -U inventory -d inventory -c "CREATE USER payments WITH PASSWORD 'payments';"
+docker compose exec postgres psql -U inventory -d inventory -c "CREATE DATABASE payments OWNER payments;"
+```
+
+Repeat that pattern for the other missing names. Recreating the volume also works, and it deletes the old Postgres data.
 
 ## Confirmation email never arrives
 
@@ -54,4 +63,4 @@ Checked files:
 - services/order-service RestCartClient
 -->
 
-Verified against ecommerce project commit `98a8686`.
+Verified against ecommerce project commit `02b2009`.

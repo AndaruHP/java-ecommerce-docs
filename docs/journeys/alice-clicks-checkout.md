@@ -123,7 +123,7 @@ The HTTP reserve in step 7 is **not** inside this transaction. Inventory has its
 
 Order-service calls payment-service: `POST /api/1.0/payments`, with the order id and the mock outcome (`SUCCESS`, `FAILURE`, or `DELAY`). Payment-service has no gateway route. Customers never call it. Order-service calls it on port 8087 with the machine token.
 
-Payment-service is an in-memory mock. It records a payment, then:
+Payment-service is a mock charger. It records a payment in Postgres, then:
 
 - `SUCCESS` becomes status `SUCCEEDED` immediately
 - `FAILURE` becomes status `FAILED` immediately
@@ -275,4 +275,4 @@ Code links (GitHub `main`; some local commits may not be pushed yet):
 - [checkoutPage in app.js](https://github.com/AndaruHP/java-ecommerce/blob/main/frontend/js/app.js)
 -->
 
-Verified against ecommerce project commit `98a8686`.
+Verified against ecommerce project commit `02b2009`.

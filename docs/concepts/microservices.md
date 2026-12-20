@@ -18,7 +18,7 @@ The shop still needs one front door. That door is the **gateway**. The browser t
 
 The ecommerce project is a gateway plus 13 services. The split follows jobs, not screens. The product page in the browser still looks like one shop. Behind that page, catalog, inventory, review, and recommendation each answer a different call.
 
-Payment and promotion are not on the gateway. Order-service calls them directly. That is still a service split: those programs have their own ports and their own in-memory stores.
+Payment and promotion are not on the gateway. Order-service calls them directly. That is still a service split: those programs have their own ports and their own Postgres databases.
 
 ## How it works here
 
@@ -66,7 +66,7 @@ The split lets payment stay a stand-in without rewriting the catalog. Search can
 
 The cost is real. A purchase needs several programs running. There is no service discovery. Local ports are fixed in config. A failure in one collaborator can fail checkout even when catalog is healthy.
 
-Verified against ecommerce project commit `98a8686`.
+Verified against ecommerce project commit `02b2009`.
 
 <!--
 Checked files:

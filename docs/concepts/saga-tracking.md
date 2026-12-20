@@ -57,11 +57,11 @@ The buyer can read the saga with `GET /api/1.0/orders/{id}/saga`. That endpoint 
 
 ## Trade-offs
 
-A stored deadline makes a stuck `DELAY` visible and recoverable. The ceiling: the mock shipping outcome for a delayed payment is kept in a process-local map. If order-service restarts during `DELAY`, the webhook can still pay the order, and shipping then defaults to `SUCCESS`.
+A stored deadline makes a stuck `DELAY` visible and recoverable. Two ceilings remain. The mock shipping outcome for a delayed payment is kept in a process-local map. If order-service restarts during `DELAY`, the webhook can still pay the order, and shipping then defaults to `SUCCESS`. If payment-service restarts during `DELAY`, the `PENDING` payment row stays in Postgres, and the in-process delay task is lost. The saga timeout then fails the order.
 
 The saga row has a version field, but the teaching timeout path does not yet use that version as a cross-instance lock.
 
-Verified against ecommerce project commit `98a8686`.
+Verified against ecommerce project commit `02b2009`.
 
 <!--
 Checked files:
@@ -70,4 +70,6 @@ Checked files:
 - services/order-service/src/main/java/com/andaru/ecommerce/order/adapter/out/schedule/SagaTimeoutJob.java
 - services/order-service/src/main/resources/application.yml
 - services/payment-service/src/main/resources/application.yml
+- services/payment-service/src/main/java/com/andaru/ecommerce/payment/application/PaymentService.java
+- services/payment-service/src/main/java/com/andaru/ecommerce/payment/adapter/out/schedule/SleepLater.java
 -->

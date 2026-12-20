@@ -16,7 +16,7 @@ The cost is real. A purchase now needs several programs to be running. Checkout 
 
 ## Who owns what
 
-A **service** is one of these programs. Each one has a port on localhost. Storage is what the current code actually uses. Payment, shipping, promotion, and notification keep data in memory: restart the service and that data is gone.
+A **service** is one of these programs. Each one has a port on localhost. Storage is what the current code actually uses. One local Postgres server hosts a separate database for each SQL service.
 
 | Program | Port | Owns | Keeps data in | Browser reaches it through the gateway? |
 | --- | --- | --- | --- | --- |
@@ -26,11 +26,11 @@ A **service** is one of these programs. Each one has a port on localhost. Storag
 | order-service | 8082 | Orders, checkout saga, outbox | Postgres database `orders` | Yes, `/api/1.0/orders` |
 | identity-service | 8084 | Profiles, addresses, seller applications | Postgres database `identity` | Yes, `/api/1.0/me` and seller applications |
 | cart-service | 8086 | Shopping carts | Redis | Yes, `/api/1.0/cart` |
-| payment-service | 8087 | Mock charges and the payout ledger | Memory | No. Order-service and admin-service call it directly |
-| shipping-service | 8088 | Mock shipments | Memory | Yes, but the storefront does not use those screens yet |
-| promotion-service | 8089 | Voucher quota, including `SAVE10` | Memory | No. Order-service calls it directly |
-| notification-service | 8090 | Confirmation email and a delivery log | Memory, plus Mailpit for the email | Yes, the delivery log. Email itself goes to Mailpit |
-| review-service | 8092 | Product reviews | MongoDB. "May this person review?" is kept in memory | Yes, `/api/1.0/reviews` |
+| payment-service | 8087 | Mock charges and the payout ledger | Postgres database `payments` | No. Order-service and admin-service call it directly |
+| shipping-service | 8088 | Mock shipments | Postgres database `shipping` | Yes, but the storefront does not use those screens yet |
+| promotion-service | 8089 | Voucher quota, including `SAVE10` | Postgres database `promotions` | No. Order-service calls it directly |
+| notification-service | 8090 | Confirmation email and a delivery log | Postgres database `notifications`, plus Mailpit for the email | Yes, the delivery log. Email itself goes to Mailpit |
+| review-service | 8092 | Product reviews | MongoDB for reviews. Postgres database `reviews` for "may this person review?" | Yes, `/api/1.0/reviews` |
 | search-service | 8094 | Search index | OpenSearch | Yes, `/api/1.0/search` |
 | recommendation-service | 8095 | Trending, bought together, similar | Redis | Yes, `/api/1.0/recommendations` |
 | admin-service | 8096 | One admin URL that calls identity, catalog, and payment | No database of its own | Yes, `/api/1.0/admin` |
@@ -84,12 +84,13 @@ Shipping-service and notification-service do have gateway routes. Those services
 
 Admin-service has no database. When an admin opens payouts, admin-service asks payment-service, using the admin token.
 
-Verified against ecommerce project commit `98a8686`.
+Verified against ecommerce project commit `02b2009`.
 
 <!--
 Checked files:
 - services/gateway/src/main/resources/application.yml
 - services/gateway/src/main/java/com/andaru/ecommerce/gateway/SecurityConfig.java
 - services/*/src/main/resources/application.yml
+- deploy/postgres/init.sql
 - deploy/debezium/orders-outbox.json
 -->

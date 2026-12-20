@@ -49,7 +49,7 @@ sequenceDiagram
 | --- | --- | --- |
 | Any admin call | Caller is not admin | `403` |
 | Hide | Unknown product | Catalog error |
-| Payouts | Payment restarted | In-memory payments are gone |
+| Payouts | No succeeded payment yet | The report is empty |
 
 <!--
 Checked files:
@@ -58,4 +58,4 @@ Checked files:
 - services/payment-service PaymentController
 -->
 
-Verified against ecommerce project commit `98a8686`.
+Verified against ecommerce project commit `02b2009`.

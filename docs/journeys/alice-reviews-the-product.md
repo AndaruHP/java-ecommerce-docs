@@ -21,7 +21,7 @@ Alice has a paid order. Review-service is running and has consumed `order.order.
 ## The steps
 
 1. Checkout succeeds and writes the confirmed event.
-2. Review-service remembers that Alice bought this SKU on this order.
+2. Review-service writes a purchase row to Postgres for that order, SKU, and buyer. A restart keeps that row.
 3. Alice opens the order page and submits `POST /api/1.0/reviews`.
 4. Review-service checks that the caller is a customer, that the buyer matches, and that this order has no review yet.
 5. The product page reads `GET /api/1.0/reviews?sku=...`.
@@ -54,6 +54,7 @@ Checked files:
 - frontend/js/app.js orderPage
 - services/review-service OrderConfirmedListener
 - services/review-service review controller and security
+- services/review-service JpaPurchaseLog
 -->
 
-Verified against ecommerce project commit `98a8686`.
+Verified against ecommerce project commit `02b2009`.

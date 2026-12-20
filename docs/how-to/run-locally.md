@@ -66,4 +66,4 @@ Checked files:
 - .github/workflows/ci.yml
 -->
 
-Verified against ecommerce project commit `98a8686`.
+Verified against ecommerce project commit `02b2009`.

@@ -46,6 +46,7 @@ flowchart TD
 | Payment `FAILURE` | Stock released, order `FAILED`, no confirmation email |
 | Payment call throws | Treated as failure, stock released |
 | Payment `DELAY` | Pending until webhook or timeout |
+| Payment-service restarts during `DELAY` | The `PENDING` row stays in Postgres. The 2 second task is gone. The saga timeout can fail the order |
 | Shipping `FAILURE` after pay | Compensate after money was already captured in the mock |
 
 <!--
@@ -57,4 +58,4 @@ Checked files:
 - frontend/js/app.js checkoutPage
 -->
 
-Verified against ecommerce project commit `98a8686`.
+Verified against ecommerce project commit `02b2009`.

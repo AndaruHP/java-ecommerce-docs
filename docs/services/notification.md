@@ -1,10 +1,10 @@
 # Notification service
 
-Read first: [Kafka basics](../concepts/kafka-basics.md), [Synchronous vs asynchronous](../big-picture/sync-vs-async.md).
+Read first: [Kafka basics](../concepts/kafka-basics.md), [Synchronous vs asynchronous](../big-picture/sync-vs-async.md), [Databases per service](../concepts/databases-per-service.md).
 
-Notification-service listens for confirmed orders, sends one email through Mailpit, and keeps an in-memory delivery log.
+Notification-service listens for confirmed orders, sends one email through Mailpit, and keeps a delivery log in Postgres database `notifications`. A restart keeps that log, so a repeated Kafka message does not send a second email.
 
-Port 8090. SMTP to Mailpit on port 1025. Mailpit UI is port 8025.
+Port 8090. SMTP to Mailpit on port 1025. Mailpit UI is port 8025. Flyway owns the schema. Hikari pool size is 10.
 
 ## Internal flow
 
@@ -34,17 +34,18 @@ mail.send(buyerEmail, "Order confirmed", body);
 return deliveries.save(new Delivery(orderId, buyerEmail, sku, quantity, clock.instant()));
 ```
 
-The order-id check is what makes a repeated Kafka message safe for mail.
+The order-id check is what makes a repeated Kafka message safe for mail. That check reads Postgres, so a restart still sees the earlier delivery.
 
 ## Related concepts
 
-[Kafka basics](../concepts/kafka-basics.md), [Synchronous vs asynchronous](../big-picture/sync-vs-async.md)
+[Kafka basics](../concepts/kafka-basics.md), [Synchronous vs asynchronous](../big-picture/sync-vs-async.md), [Databases per service](../concepts/databases-per-service.md)
 
-Verified against ecommerce project commit `98a8686`.
+Verified against ecommerce project commit `02b2009`.
 
 <!--
 Checked files:
 - services/notification-service/src/main/java/com/andaru/ecommerce/notification/application/NotificationService.java
-- services/notification-service/src/main/java/com/andaru/ecommerce/notification/adapter/in/kafka/OrderConfirmedListener.java
+- services/notification-service/src/main/java/com/andaru/ecommerce/notification/adapter/out/persistence/JpaDeliveryLog.java
 - services/notification-service/src/main/resources/application.yml
+- services/notification-service/src/main/resources/db/migration/V1__deliveries.sql
 -->

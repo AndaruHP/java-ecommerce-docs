@@ -116,11 +116,11 @@ A **port** is the numbered door a program listens on. The gateway uses 8080. Cat
 
 ## Postgres
 
-**Postgres** is a relational database. Identity, order, and inventory each use their own Postgres database on the same local server.
+**Postgres** is a relational database. Identity, order, inventory, payment, shipping, promotion, and notification each use their own Postgres database on the same local server. Review keeps purchase eligibility there too.
 
 ## MongoDB
 
-**MongoDB** is a document database. Catalog stores products there. Review stores reviews there.
+**MongoDB** is a document database. Catalog stores products there. Review stores review documents there.
 
 ## Redis
 
@@ -132,7 +132,7 @@ A **port** is the numbered door a program listens on. The gateway uses 8080. Cat
 
 ## In-memory
 
-**In-memory** means the data lives only while the process is running. Payment, shipping, promotion, and notification use in-memory stores in the current code. A restart clears that data.
+**In-memory** means the data lives only while the process is running. Recommendation-service keeps the last SKU per buyer in process memory. A restart forgets that chain. Redis is a separate in-memory process used for carts, cache, recommendations, and rate limits.
 
 ## Mailpit
 

@@ -14,7 +14,7 @@ Dashboards show that p95 rose. They do not show whether the JVM spent that time 
 
 ## Role in this project
 
-Inventory, order, and identity enable virtual threads. The gateway does not. Those three Postgres services keep Hikari `maximum-pool-size` at 10, with `minimum-idle` also 10.
+Inventory, order, and identity enable virtual threads. The gateway does not. Every Postgres service keeps Hikari `maximum-pool-size` at 10, with `minimum-idle` also 10. Payment, shipping, promotion, notification, and review use that same pool size.
 
 ## How it works here
 
@@ -47,13 +47,15 @@ Virtual threads can wait for a connection. Raising the pool to hundreds just bec
 
 This project does not ship a profiler UI of its own. JFR is a JDK tool.
 
-Only three services enable virtual threads. A gateway profile will not look like an inventory profile.
+Only three services enable virtual threads in config. Payment-service still starts a virtual thread for the 2 second `DELAY` task. A gateway profile will not look like an inventory profile.
 
-Verified against ecommerce project commit `98a8686`.
+Verified against ecommerce project commit `02b2009`.
 
 <!--
 Checked files:
 - services/order-service/src/main/resources/application.yml
 - services/inventory-service/src/main/resources/application.yml
 - services/identity-service/src/main/resources/application.yml
+- services/payment-service/src/main/resources/application.yml
+- services/payment-service/src/main/java/com/andaru/ecommerce/payment/adapter/out/schedule/SleepLater.java
 -->
